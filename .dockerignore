@@ -1,0 +1,17 @@
+node_modules
+client/node_modules
+server/node_modules
+dist
+client/dist
+server/dist
+.env
+.env.local
+server/.env
+server/.env.local
+.git
+.gitignore
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
