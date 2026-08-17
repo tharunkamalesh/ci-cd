@@ -1,0 +1,101 @@
+name: ShopZen Full-Stack CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ============================================================================
+  # Stage 1: Continuous Integration (Lint, Type Checks & Build Verification)
+  # ============================================================================
+  ci-checks:
+    name: Run CI Checks & Type Verification
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: |
+            client/package-lock.json
+            server/package-lock.json
+
+      # ------------------------------------------------------------------------
+      # Frontend CI Verification
+      # ------------------------------------------------------------------------
+      - name: Install Frontend Dependencies
+        run: npm ci --prefix client
+
+      - name: Run Frontend Typecheck & Build
+        run: npm run build --prefix client
+
+      # ------------------------------------------------------------------------
+      # Backend CI Verification
+      # ------------------------------------------------------------------------
+      - name: Install Backend Dependencies
+        run: npm ci --prefix server
+
+      - name: Run Backend Typecheck & Compilation
+        run: npm run build --prefix server
+
+  # ============================================================================
+  # Stage 2: Docker Build & Push to Docker Hub
+  # ============================================================================
+  docker-build-push:
+    name: Build & Push Docker Images
+    runs-on: ubuntu-latest
+    needs: ci-checks
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # ------------------------------------------------------------------------
+      # Build & Push Frontend Image
+      # ------------------------------------------------------------------------
+      - name: Build & Push Frontend Image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./client
+          file: ./client/Dockerfile
+          push: true
+          tags: |
+            tharunkamalesh/ecommerce-frontend:latest
+            tharunkamalesh/ecommerce-frontend:sha-${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # ------------------------------------------------------------------------
+      # Build & Push Backend Image
+      # ------------------------------------------------------------------------
+      - name: Build & Push Backend Image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./server
+          file: ./server/Dockerfile
+          push: true
+          tags: |
+            tharunkamalesh/ecommerce-backend:latest
+            tharunkamalesh/ecommerce-backend:sha-${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
