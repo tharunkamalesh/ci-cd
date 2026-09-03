@@ -62,7 +62,7 @@ app.use((req, res) => {
 app.use(errorHandler);
 
 // Start Server
-if (process.env.NODE_ENV !== 'test') {
+if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   app.listen(ENV.PORT, () => {
     console.log(`🚀 ShopZen API Server running on http://localhost:${ENV.PORT}`);
     console.log(`📡 Environment: ${ENV.NODE_ENV}`);
