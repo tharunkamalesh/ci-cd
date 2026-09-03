@@ -58,8 +58,20 @@ app.use((req, res) => {
   });
 });
 
+import client from 'prom-client';
+
+// Initialize Prometheus metrics collection
+const collectDefaultMetrics = client.collectDefaultMetrics;
+collectDefaultMetrics({ prefix: 'shopzen_' });
+
 // Global Centralized Error Handler
 app.use(errorHandler);
+
+// Prometheus Metrics API
+app.get('/metrics', async (req, res) => {
+  res.set('Content-Type', client.register.contentType);
+  res.end(await client.register.metrics());
+});
 
 // Start Server
 if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
