@@ -1,10 +1,10 @@
 import { Product, Category } from '../types';
 
 export const fallbackCategories: Category[] = [
-  { id: 1, name: 'Electronics & Gadgets', slug: 'electronics-gadgets', description: 'Tech' },
-  { id: 2, name: 'Computers & Peripherals', slug: 'computers-peripherals', description: 'PC' },
-  { id: 3, name: 'Smart Home & Appliances', slug: 'smart-home-appliances', description: 'Home' },
-  { id: 4, name: 'Audio & Headphones', slug: 'audio-headphones', description: 'Audio' },
+  { id: 1, name: 'Electronics & Gadgets', slug: 'electronics-gadgets', description: 'Tech', image_url: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=800&auto=format&fit=crop&q=80', created_at: new Date().toISOString() },
+  { id: 2, name: 'Computers & Peripherals', slug: 'computers-peripherals', description: 'PC', image_url: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&auto=format&fit=crop&q=80', created_at: new Date().toISOString() },
+  { id: 3, name: 'Smart Home & Appliances', slug: 'smart-home-appliances', description: 'Home', image_url: 'https://images.unsplash.com/photo-1589923188900-85dae523342b?w=800&auto=format&fit=crop&q=80', created_at: new Date().toISOString() },
+  { id: 4, name: 'Audio & Headphones', slug: 'audio-headphones', description: 'Audio', image_url: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=80', created_at: new Date().toISOString() },
 ];
 
 export const fallbackProducts: Product[] = [
