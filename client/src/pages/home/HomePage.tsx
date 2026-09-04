@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import api from '../../api/client';
 import { Product, Category } from '../../types';
+import { fallbackProducts, fallbackCategories } from '../../data/fallbackData';
 import { ProductCard } from '../../components/product/ProductCard';
 import { Button } from '../../components/common/Button';
 
@@ -59,11 +60,28 @@ export const HomePage: React.FC = () => {
           api.get('/categories'),
         ]);
 
-        if (featRes.data.success) setFeaturedProducts(featRes.data.data);
-        if (popRes.data.success) setPopularProducts(popRes.data.data);
-        if (catRes.data.success) setCategories(catRes.data.data);
+        if (featRes.data.success && featRes.data.data.length > 0) {
+          setFeaturedProducts(featRes.data.data);
+        } else {
+          setFeaturedProducts(fallbackProducts.filter(p => p.is_featured));
+        }
+        
+        if (popRes.data.success && popRes.data.data.length > 0) {
+          setPopularProducts(popRes.data.data);
+        } else {
+          setPopularProducts(fallbackProducts);
+        }
+        
+        if (catRes.data.success && catRes.data.data.length > 0) {
+          setCategories(catRes.data.data);
+        } else {
+          setCategories(fallbackCategories);
+        }
       } catch (err) {
-        console.error('Failed to load homepage data:', err);
+        console.error('Failed to load homepage data, using fallback:', err);
+        setFeaturedProducts(fallbackProducts.filter(p => p.is_featured));
+        setPopularProducts(fallbackProducts);
+        setCategories(fallbackCategories);
       } finally {
         setIsLoading(false);
       }

@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Filter, SlidersHorizontal, X, ArrowUpDown, Sparkles, LayoutGrid } from 'lucide-react';
 import api from '../../api/client';
 import { Product, Category, Pagination as PaginationType } from '../../types';
+import { fallbackProducts, fallbackCategories } from '../../data/fallbackData';
 import { ProductCard } from '../../components/product/ProductCard';
 import { ProductFilters, FilterState } from '../../components/product/ProductFilters';
 import { Pagination } from '../../components/common/Pagination';
@@ -39,9 +40,14 @@ export const ShopPage: React.FC = () => {
   const fetchCategories = async () => {
     try {
       const res = await api.get('/categories');
-      if (res.data.success) setCategories(res.data.data);
+      if (res.data.success && res.data.data.length > 0) {
+        setCategories(res.data.data);
+      } else {
+        setCategories(fallbackCategories);
+      }
     } catch (err) {
-      console.error('Failed to load categories:', err);
+      console.error('Failed to load categories, using fallback:', err);
+      setCategories(fallbackCategories);
     }
   };
 
@@ -52,14 +58,19 @@ export const ShopPage: React.FC = () => {
       if (!params.has('limit')) params.set('limit', '16');
 
       const res = await api.get(`/products?${params.toString()}`);
-      if (res.data.success) {
+      if (res.data.success && res.data.data.length > 0) {
         setProducts(res.data.data);
         if (res.data.pagination) {
           setPagination(res.data.pagination);
         }
+      } else {
+        setProducts(fallbackProducts);
+        setPagination({ total: fallbackProducts.length, page: 1, limit: 16, totalPages: 1 });
       }
     } catch (err) {
-      console.error('Failed to fetch products:', err);
+      console.error('Failed to fetch products, using fallback:', err);
+      setProducts(fallbackProducts);
+      setPagination({ total: fallbackProducts.length, page: 1, limit: 16, totalPages: 1 });
     } finally {
       setIsLoading(false);
     }
